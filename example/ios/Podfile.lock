@@ -1,0 +1,22 @@
+PODS:
+  - Flutter (1.0.0)
+  - native_glass_kit (0.0.1):
+    - Flutter
+
+DEPENDENCIES:
+  - Flutter (from `Flutter`)
+  - native_glass_kit (from `.symlinks/plugins/native_glass_kit/ios`)
+
+EXTERNAL SOURCES:
+  Flutter:
+    :path: Flutter
+  native_glass_kit:
+    :path: ".symlinks/plugins/native_glass_kit/ios"
+
+SPEC CHECKSUMS:
+  Flutter: cabc95a1d2626b1b06e7179b784ebcf0c0cde467
+  native_glass_kit: 0b630d9d73aa4c6a53f0690ad6642ce0ec058d96
+
+PODFILE CHECKSUM: 53a6aebc29ccee84c41f92f409fc20cd4ca011f1
+
+COCOAPODS: 1.17.0
