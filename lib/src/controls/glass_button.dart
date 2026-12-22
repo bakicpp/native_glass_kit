@@ -20,6 +20,7 @@ class GlassButton extends StatelessWidget {
     this.style = GlassStyle.regular,
     this.shape = const GlassShape.capsule(),
     this.padding = const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+    this.isInteractive = true,
     this.native,
     required this.child,
   }) : _side = null,
@@ -35,6 +36,7 @@ class GlassButton extends StatelessWidget {
     this.style = GlassStyle.regular,
     this.shape = const GlassShape.capsule(),
     double size = 44,
+    this.isInteractive = true,
     this.native,
     required Widget icon,
   }) : _side = size,
@@ -52,6 +54,10 @@ class GlassButton extends StatelessWidget {
   final GlassStyle style;
   final GlassShape shape;
   final EdgeInsetsGeometry padding;
+
+  /// See [LiquidGlass.isInteractive]. A button without it still dims its
+  /// content under the finger.
+  final bool isInteractive;
 
   /// False always draws the Flutter fallback.
   final bool? native;
@@ -71,6 +77,7 @@ class GlassButton extends StatelessWidget {
         style: style,
         tint: onPressed == null ? fill?.withValues(alpha: 0.2) : fill,
         onTap: onPressed,
+        isInteractive: isInteractive,
         native: native,
         // Below the glass, to know whether that is light or dark right now.
         child: Builder(
@@ -90,6 +97,10 @@ class GlassButton extends StatelessWidget {
         ? readableOn(fill)
         : palette.label;
     if (onPressed == null) color = palette.disabledLabel;
+    final isPlainLabel = switch (child) {
+      Text(style: null) => true,
+      _ => false,
+    };
     return Semantics(
       container: true,
       button: true,
@@ -97,10 +108,6 @@ class GlassButton extends StatelessWidget {
       label: semanticLabel,
       excludeSemantics: semanticLabel != null,
       child: ConstrainedBox(
-    final isPlainLabel = switch (child) {
-      Text(style: null) => true,
-      _ => false,
-    };
         constraints: BoxConstraints(
           minWidth: _side ?? 44,
           minHeight: _side ?? 44,

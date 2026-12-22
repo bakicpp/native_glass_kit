@@ -34,6 +34,7 @@ class LiquidGlass extends StatefulWidget {
     this.style = GlassStyle.regular,
     this.tint,
     this.onTap,
+    this.isInteractive = true,
     this.native,
     this.child,
   });
@@ -44,9 +45,16 @@ class LiquidGlass extends StatefulWidget {
   /// Colors the glass. Defaults to [GlassTheme.tint].
   final Color? tint;
 
-  /// Called on a tap anywhere on the glass. Glass with a tap reacts to touch
-  /// the way iOS buttons do, and [child] itself no longer gets touches.
+  /// Called on a tap anywhere on the glass. [child] itself no longer gets
+  /// touches then.
   final VoidCallback? onTap;
+
+  /// Whether glass with an [onTap] lights up, grows and stretches after the
+  /// finger, the way iOS buttons do.
+  ///
+  /// It can stretch some 20 points, over whatever is next to it. Turn this off
+  /// for pieces that sit close together, such as a row of choices.
+  final bool isInteractive;
 
   /// False always draws the Flutter fallback. Null and true use native glass
   /// where there is any.
@@ -82,6 +90,9 @@ class _LiquidGlassState extends State<LiquidGlass> {
     }
   }
 
+  /// Whether iOS handles the touches. If not, they are Flutter's.
+  bool get _takesNativeTouches => widget.onTap != null && widget.isInteractive;
+
   GlassShapeData _describeShape(Color? tint) {
     final radius = widget.shape.radius;
     return GlassShapeData(
@@ -99,10 +110,17 @@ class _LiquidGlassState extends State<LiquidGlass> {
         GlassStyle.regular => GlassStyleData.regular,
         GlassStyle.clear => GlassStyleData.clear,
       },
-      interactive: widget.onTap != null,
+      interactive: _takesNativeTouches,
       tint: tint?.toARGB32(),
     );
   }
+
+  Widget _tappable(Widget child) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    excludeFromSemantics: true,
+    onTap: widget.onTap,
+    child: child,
+  );
 
   @override
   void dispose() {
@@ -157,13 +175,10 @@ class _LiquidGlassState extends State<LiquidGlass> {
         tint: tint,
         child: content,
       );
-      if (widget.onTap == null) return glass;
-      return GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true,
-        onTap: widget.onTap,
-        child: glass,
-      );
+      return widget.onTap == null ? glass : _tappable(glass);
+    }
+    if (widget.onTap != null && !_takesNativeTouches) {
+      content = _tappable(content);
     }
 
     final group = scope?.group;

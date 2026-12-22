@@ -318,6 +318,91 @@ void main() {
     }
   });
 
+  testWidgets(
+    'text with a style of its own keeps its letter spacing',
+    (tester) async {
+      FakeIos(tester);
+      double? spacing(String text) => tester
+          .widget<RichText>(
+            find.descendant(
+              of: find.text(text),
+              matching: find.byType(RichText),
+            ),
+          )
+          .text
+          .style!
+          .letterSpacing;
+      const small = TextStyle(fontSize: 13);
+      await tester.pumpWidget(
+        app(
+          Column(
+            children: [
+              GlassButton(onPressed: () {}, child: const Text('plain')),
+              GlassButton(
+                onPressed: () {},
+                child: const Text('styled', style: small),
+              ),
+              GlassButton(
+                onPressed: () {},
+                child: const Row(children: [Text('row', style: small)]),
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(spacing('plain'), -0.43);
+      expect(spacing('styled'), isNull);
+      expect(spacing('row'), isNull);
+
+      showGlassSheet<void>(
+        context: tester.element(find.text('plain')),
+        builder: (_) => const Text('sheet', style: small),
+      );
+      await tester.pumpAndSettle();
+      expect(spacing('sheet'), isNull);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets('glass that is not interactive leaves its touches to Flutter', (
+    tester,
+  ) async {
+    final ios = FakeIos(tester);
+    var taps = 0;
+    final pieces = Row(
+      children: [
+        LiquidGlass(
+          isInteractive: false,
+          onTap: () => taps++,
+          child: const SizedBox.square(dimension: 60, child: Text('tile')),
+        ),
+        GlassButton(
+          isInteractive: false,
+          onPressed: () => taps += 10,
+          child: const Text('button'),
+        ),
+      ],
+    );
+    for (final widget in [pieces, GlassGroup(child: pieces)]) {
+      taps = 0;
+      ios.created.clear();
+      ios.updates.clear();
+      await tester.pumpWidget(app(widget));
+      await tester.pump();
+      final shapes = [
+        for (final data in [...ios.created.values, ...ios.updates])
+          ...(data! as GlassSurfaceData).shapes,
+      ];
+      expect(shapes, isNotEmpty);
+      expect(shapes.any((shape) => shape.interactive), isFalse);
+
+      await tester.tap(find.text('tile'), warnIfMissed: false);
+      await tester.tap(find.text('button'), warnIfMissed: false);
+      expect(taps, 11);
+      expect(ios.gestures, isNot(contains('accept')));
+    }
+  });
+
   testWidgets('native: false draws the fallback', (tester) async {
     final ios = FakeIos(tester);
     await tester.pumpWidget(

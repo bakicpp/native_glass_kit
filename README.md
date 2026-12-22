@@ -129,6 +129,9 @@ like the others, and `GlassIcon.avatar` cuts a photo to a circle.
   `LiquidGlass(native: false)` there.
 - **Sheets are Flutter routes.** A native sheet would need a second Flutter
   engine, which can't share your app's state.
+- **Glass stretches.** Held and pulled, a button follows the finger by up to
+  some 20 points, as on iOS, and covers a close neighbour. Set
+  `isInteractive: false` on pieces that sit side by side, such as choices.
 - **Glass needs a backdrop.** Over a plain color there is little to refract.
 - **Accessibility.** Native glass follows Reduce Transparency and Increase
   Contrast by itself. The fallback follows Increase Contrast.
