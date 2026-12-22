@@ -1,34 +1,104 @@
 import UIKit
 
+/// A search field on interactive glass, like SwiftUI's. The glass of a plain
+/// `UISearchBar` doesn't answer to touch.
 @available(iOS 26.0, *)
-final class SearchBarControl: UISearchBar, GlassControl, UISearchBarDelegate {
+final class SearchBarControl: UIView, GlassControl, UITextFieldDelegate {
+  private static let gap: CGFloat = 10
+
   private let events: GlassControlFlutterApi
-  private var showsCancel = false
+  private let container: UIVisualEffectView
+  private let glass: UIVisualEffectView
+  private let field = UISearchTextField()
+  private let cancelButton = UIButton(configuration: .glass())
+  private var placeholder: String?
   private var accent: Int64?
+  private var showsCancel = false
+  private var isCancelShown = false
   private var hasJustEnded = false
   private var isAwaitingReturn = false
 
   init(events: GlassControlFlutterApi) {
     self.events = events
+    let merging = UIGlassContainerEffect()
+    merging.spacing = Self.gap - 2
+    container = UIVisualEffectView(effect: merging)
+    let effect = UIGlassEffect(style: .regular)
+    effect.isInteractive = true
+    glass = UIVisualEffectView(effect: effect)
     super.init(frame: .zero)
-    searchBarStyle = .minimal
-    delegate = self
-  }
 
-  var margins: UIEdgeInsets { UIEdgeInsets(top: 0, left: 8, bottom: 0, right: 8) }
+    glass.cornerConfiguration = .capsule()
+    field.borderStyle = .none
+    field.backgroundColor = .clear
+    field.returnKeyType = .search
+    field.enablesReturnKeyAutomatically = true
+    field.delegate = self
+    field.accessibilityTraits.insert(.searchField)
+    field.addAction(
+      UIAction { [weak self] _ in
+        guard let self else { return }
+        self.events.onTextChanged(text: field.text ?? "") { _ in }
+      }, for: .editingChanged)
+
+    cancelButton.configuration?.image = UIImage(systemName: "xmark")
+    cancelButton.configuration?.cornerStyle = .capsule
+    cancelButton.configuration?.contentInsets = .zero
+    cancelButton.alpha = 0
+    cancelButton.addAction(
+      UIAction { [weak self] _ in self?.cancel() }, for: .primaryActionTriggered)
+
+    glass.contentView.addSubview(field)
+    container.contentView.addSubview(cancelButton)
+    container.contentView.addSubview(glass)
+    addSubview(container)
+  }
 
   required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
   func apply(_ data: GlassControlData) {
     guard let data = data as? GlassSearchBarData else { return }
-    if placeholder != data.placeholder { placeholder = data.placeholder }
+    if placeholder != data.placeholder {
+      placeholder = data.placeholder
+      field.attributedPlaceholder = NSAttributedString(
+        string: data.placeholder, attributes: [.foregroundColor: UIColor.secondaryLabel])
+      field.accessibilityLabel = data.placeholder
+    }
     if accent != data.accent {
       accent = data.accent
-      tintColor = data.accent.map { UIColor(argb: $0) }
+      field.tintColor = data.accent.map { UIColor(argb: $0) }
     }
     showsCancel = data.showsCancelButton
     // Replacing marked text would break typing in Chinese or Japanese.
-    if text != data.text && searchTextField.markedTextRange == nil { text = data.text }
+    if field.text != data.text && field.markedTextRange == nil { field.text = data.text }
+  }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    container.frame = bounds
+    let size = bounds.height
+    let taken = isCancelShown ? size + Self.gap : 0
+    let isRtl = effectiveUserInterfaceLayoutDirection == .rightToLeft
+    glass.frame = CGRect(
+      x: isRtl ? taken : 0, y: 0, width: max(0, bounds.width - taken), height: size)
+    // Hidden, the button waits under the end of the field.
+    cancelButton.frame = CGRect(
+      x: isRtl ? 0 : bounds.width - size, y: 0, width: size, height: size)
+    field.frame = glass.bounds
+  }
+
+  private func setCancelShown(_ shown: Bool) {
+    guard shown != isCancelShown else { return }
+    isCancelShown = shown
+    setNeedsLayout()
+    let changes = {
+      self.cancelButton.alpha = shown ? 1 : 0
+      self.layoutIfNeeded()
+    }
+    guard window != nil else { return changes() }
+    UIView.animate(
+      springDuration: 0.4, bounce: 0.2, options: [.allowUserInteraction, .beginFromCurrentState],
+      animations: changes)
   }
 
   // The rising keyboard can push the bar out of a list for a frame, until Dart
@@ -37,7 +107,7 @@ final class SearchBarControl: UISearchBar, GlassControl, UISearchBarDelegate {
   // is back in a moment.
   override func willMove(toWindow newWindow: UIWindow?) {
     super.willMove(toWindow: newWindow)
-    guard newWindow == nil, hasJustEnded else { return }
+    guard newWindow == nil, hasJustEnded || field.isFirstResponder else { return }
     isAwaitingReturn = true
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
       guard let self, isAwaitingReturn else { return }
@@ -50,45 +120,42 @@ final class SearchBarControl: UISearchBar, GlassControl, UISearchBarDelegate {
     super.didMoveToWindow()
     guard window != nil, isAwaitingReturn else { return }
     isAwaitingReturn = false
-    becomeFirstResponder()
+    field.becomeFirstResponder()
   }
 
   private func endEditing() {
-    setShowsCancelButton(false, animated: window != nil)
+    setCancelShown(false)
     events.onFocusChanged(focused: false) { _ in }
   }
 
+  private func cancel() {
+    field.text = ""
+    field.resignFirstResponder()
+    events.onTextChanged(text: "") { _ in }
+    events.onCancelled { _ in }
+  }
+
   func setFocus(_ focused: Bool) {
-    if focused { becomeFirstResponder() } else { resignFirstResponder() }
+    if focused { field.becomeFirstResponder() } else { field.resignFirstResponder() }
   }
 
-  func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {
-    events.onTextChanged(text: searchText) { _ in }
-  }
-
-  func searchBarTextDidBeginEditing(_ searchBar: UISearchBar) {
-    if showsCancel { setShowsCancelButton(true, animated: true) }
+  func textFieldDidBeginEditing(_ textField: UITextField) {
+    if showsCancel { setCancelShown(true) }
     events.onFocusChanged(focused: true) { _ in }
   }
 
-  func searchBarTextDidEndEditing(_ searchBar: UISearchBar) {
+  func textFieldDidEndEditing(_ textField: UITextField) {
     hasJustEnded = true
     DispatchQueue.main.async { [weak self] in
       guard let self else { return }
       hasJustEnded = false
-      if !isAwaitingReturn && !searchTextField.isFirstResponder { endEditing() }
+      if !isAwaitingReturn && !field.isFirstResponder { endEditing() }
     }
   }
 
-  func searchBarSearchButtonClicked(_ searchBar: UISearchBar) {
-    resignFirstResponder()
-    events.onSubmitted(text: text ?? "") { _ in }
-  }
-
-  func searchBarCancelButtonClicked(_ searchBar: UISearchBar) {
-    text = ""
-    resignFirstResponder()
-    events.onTextChanged(text: "") { _ in }
-    events.onCancelled { _ in }
+  func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+    field.resignFirstResponder()
+    events.onSubmitted(text: field.text ?? "") { _ in }
+    return true
   }
 }

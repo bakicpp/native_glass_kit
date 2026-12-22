@@ -85,7 +85,7 @@ GlassGroup(
 | `GlassButton` | `UIGlassEffect`, with Flutter content |
 | `GlassMenuButton` | `UIButton` with a `UIMenu` |
 | `GlassTabBar` | `UITabBar`, plus an optional round button |
-| `GlassSearchBar` | `UISearchBar` |
+| `GlassSearchBar` | `UISearchTextField` on interactive `UIGlassEffect` |
 | `GlassSwitch`, `GlassSlider`, `GlassSegmentedControl` | `UISwitch`, `UISlider`, `UISegmentedControl` |
 | `showGlassAlert`, `showGlassActionSheet` | `UIAlertController` |
 | `showGlassSheet` | A Flutter route on `UIGlassEffect` |

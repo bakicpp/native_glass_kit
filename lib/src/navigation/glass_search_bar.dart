@@ -8,7 +8,8 @@ import '../core/messages.g.dart';
 import '../fallback/frosted_glass.dart';
 import '../fallback/palette.dart';
 
-/// A search field: `UISearchBar` on iOS 26 and later. As wide as it can be.
+/// A search field: `UISearchTextField` on interactive glass on iOS 26 and later.
+/// As wide as it can be.
 class GlassSearchBar extends StatefulWidget {
   const GlassSearchBar({
     super.key,
