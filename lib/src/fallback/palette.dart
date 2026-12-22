@@ -25,12 +25,19 @@ class GlassPalette {
   /// The accent of the theme, or blue.
   Color get accent => _accent ?? blue;
 
-  TextStyle text(double size, {FontWeight? weight, Color? color}) => TextStyle(
+  /// [isTracked] spaces the letters as UIKit does at this [size]. Leave it out
+  /// of a default style: text that sets a size of its own would inherit it.
+  TextStyle text(
+    double size, {
+    FontWeight? weight,
+    Color? color,
+    bool isTracked = true,
+  }) => TextStyle(
     inherit: false,
     fontSize: size,
     fontWeight: weight ?? FontWeight.w400,
     color: color ?? label,
-    letterSpacing: _tracking(size),
+    letterSpacing: isTracked ? _tracking(size) : null,
     textBaseline: TextBaseline.alphabetic,
     decoration: TextDecoration.none,
   );

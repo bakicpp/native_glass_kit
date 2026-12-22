@@ -132,7 +132,7 @@ class _GlassSheetRoute<T> extends PopupRoute<T> {
               ),
             Flexible(
               child: DefaultTextStyle(
-                style: palette.text(17),
+                style: palette.text(17, isTracked: false),
                 child: IconTheme.merge(
                   data: IconThemeData(color: palette.label),
                   child: Builder(builder: builder),

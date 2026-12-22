@@ -97,6 +97,10 @@ class GlassButton extends StatelessWidget {
       label: semanticLabel,
       excludeSemantics: semanticLabel != null,
       child: ConstrainedBox(
+    final isPlainLabel = switch (child) {
+      Text(style: null) => true,
+      _ => false,
+    };
         constraints: BoxConstraints(
           minWidth: _side ?? 44,
           minHeight: _side ?? 44,
@@ -109,7 +113,12 @@ class GlassButton extends StatelessWidget {
             child: IconTheme.merge(
               data: IconThemeData(color: color, size: (_side ?? 44) * 0.5),
               child: DefaultTextStyle(
-                style: palette.text(17, weight: FontWeight.w500, color: color),
+                style: palette.text(
+                  17,
+                  weight: FontWeight.w500,
+                  color: color,
+                  isTracked: isPlainLabel,
+                ),
                 maxLines: 1,
                 child: child,
               ),
