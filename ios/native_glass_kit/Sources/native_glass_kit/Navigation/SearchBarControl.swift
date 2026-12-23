@@ -23,9 +23,7 @@ final class SearchBarControl: UIView, GlassControl, UITextFieldDelegate {
     let merging = UIGlassContainerEffect()
     merging.spacing = Self.gap - 2
     container = UIVisualEffectView(effect: merging)
-    let effect = UIGlassEffect(style: .regular)
-    effect.isInteractive = true
-    glass = UIVisualEffectView(effect: effect)
+    glass = UIVisualEffectView(effect: Self.interactiveGlass())
     super.init(frame: .zero)
 
     glass.cornerConfiguration = .capsule()
@@ -41,9 +39,7 @@ final class SearchBarControl: UIView, GlassControl, UITextFieldDelegate {
         self.events.onTextChanged(text: field.text ?? "") { _ in }
       }, for: .editingChanged)
 
-    cancelButton.configuration?.image = UIImage(systemName: "xmark")
-    cancelButton.configuration?.cornerStyle = .capsule
-    cancelButton.configuration?.contentInsets = .zero
+    styleCancelButton(.glass())
     cancelButton.alpha = 0
     cancelButton.addAction(
       UIAction { [weak self] _ in self?.cancel() }, for: .primaryActionTriggered)
@@ -55,6 +51,30 @@ final class SearchBarControl: UIView, GlassControl, UITextFieldDelegate {
   }
 
   required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+  private static func interactiveGlass() -> UIGlassEffect {
+    let effect = UIGlassEffect(style: .regular)
+    effect.isInteractive = true
+    return effect
+  }
+
+  private func styleCancelButton(_ base: UIButton.Configuration) {
+    var style = base
+    style.image = UIImage(systemName: "xmark")
+    style.cornerStyle = .capsule
+    style.contentInsets = .zero
+    cancelButton.configuration = style
+  }
+
+  func setOnGlass(_ isOnGlass: Bool) {
+    glass.effect = isOnGlass ? nil : Self.interactiveGlass()
+    glass.contentView.backgroundColor = isOnGlass ? .secondarySystemFill : .clear
+    glass.clipsToBounds = isOnGlass
+    var flat = UIButton.Configuration.gray()
+    flat.baseForegroundColor = .label
+    flat.baseBackgroundColor = .secondarySystemFill
+    styleCancelButton(isOnGlass ? flat : .glass())
+  }
 
   func apply(_ data: GlassControlData) {
     guard let data = data as? GlassSearchBarData else { return }

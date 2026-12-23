@@ -4,6 +4,7 @@ import UIKit
 final class MenuButtonControl: UIButton, GlassControl {
   private let events: GlassControlFlutterApi
   private var shown: GlassMenuButtonData?
+  private var isOnGlass = false
 
   init(events: GlassControlFlutterApi) {
     self.events = events
@@ -13,12 +14,24 @@ final class MenuButtonControl: UIButton, GlassControl {
 
   required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
+  func setOnGlass(_ isOnGlass: Bool) {
+    self.isOnGlass = isOnGlass
+    shown = nil
+  }
+
   func apply(_ data: GlassControlData) {
     guard let data = data as? GlassMenuButtonData else { return }
     if let shown, shown == data { return }
     shown = data
-    var style = data.tint == nil ? Configuration.glass() : Configuration.prominentGlass()
-    style.baseBackgroundColor = data.tint.map { UIColor(argb: $0) }
+    var style: Configuration
+    if isOnGlass {
+      style = data.tint == nil ? .gray() : .filled()
+      if data.tint == nil { style.baseForegroundColor = .label }
+    } else {
+      style = data.tint == nil ? .glass() : .prominentGlass()
+    }
+    style.baseBackgroundColor =
+      data.tint.map { UIColor(argb: $0) } ?? (isOnGlass ? .secondarySystemFill : nil)
     style.image = data.icon?.image
     style.imagePadding = 8
     style.preferredSymbolConfigurationForImage = .init(pointSize: 17, weight: .medium)

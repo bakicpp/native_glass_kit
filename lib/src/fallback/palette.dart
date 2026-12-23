@@ -17,6 +17,13 @@ class GlassPalette {
   Color get disabledLabel =>
       isDark ? const Color(0x4DEBEBF5) : const Color(0x4D3C3C43);
   Color get separator => label.withValues(alpha: 0.12);
+
+  /// Behind flat controls that sit on glass.
+  Color get flatFill =>
+      const Color(0xFF787880).withValues(alpha: isDark ? 0.32 : 0.16);
+
+  /// A sheet that has turned opaque.
+  Color get sheet => isDark ? const Color(0xFF1C1C1E) : const Color(0xFFFFFFFF);
   Color get track => const Color(0xFF787880).withValues(alpha: 0.28);
   Color get blue => isDark ? const Color(0xFF0091FF) : const Color(0xFF0088FF);
   Color get green => isDark ? const Color(0xFF30D158) : const Color(0xFF34C759);

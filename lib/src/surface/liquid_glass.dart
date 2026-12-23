@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../core/glass_layer.dart';
 import '../core/glass_support.dart';
 import '../core/glass_theme.dart';
 import '../core/messages.g.dart';
@@ -24,6 +25,9 @@ import 'native_surface.dart';
 /// Text and icons in [child] without a color of their own follow along. For
 /// other content, `GlassTheme.brightnessOf(context)` below the glass tells
 /// which of the two it is now.
+///
+/// On top of other glass it is a flat fill, as on iOS, where glass can't
+/// refract glass. `native: true` draws real glass there too.
 ///
 /// Every piece is a native view of its own. Wrap neighbours in a [GlassGroup]
 /// to share one, and avoid native glass on each row of a long list.
@@ -57,7 +61,7 @@ class LiquidGlass extends StatefulWidget {
   final bool isInteractive;
 
   /// False always draws the Flutter fallback. Null and true use native glass
-  /// where there is any.
+  /// where there is any, and true also does on top of other glass.
   final bool? native;
 
   final Widget? child;
@@ -135,6 +139,7 @@ class _LiquidGlassState extends State<LiquidGlass> {
     final isNative =
         (widget.native ?? true) &&
         GlassSupport.isNative &&
+        (widget.native == true || !GlassLayer.isOnGlass(context)) &&
         (scope == null || scope.group != null);
 
     Widget content =
@@ -146,6 +151,7 @@ class _LiquidGlassState extends State<LiquidGlass> {
     final foreground = contentIsDark
         ? const Color(0xFFFFFFFF)
         : const Color(0xFF000000);
+    if (isNative) content = GlassLayer(child: content);
     content = GlassTheme(
       brightness: contentIsDark ? Brightness.dark : Brightness.light,
       tint: GlassTheme.maybeOf(context)?.tint,

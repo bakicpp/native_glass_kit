@@ -2,12 +2,15 @@ import 'dart:ui';
 
 import 'package:flutter/widgets.dart';
 
+import '../core/glass_layer.dart';
 import '../core/glass_theme.dart';
 import '../surface/glass_shape.dart';
+import 'palette.dart';
 
 /// Glass drawn by Flutter: a blur, a tint, a sheen and a bright rim.
 ///
-/// This is what `LiquidGlass` shows below iOS 26 and on other platforms.
+/// This is what `LiquidGlass` shows below iOS 26 and on other platforms. On
+/// top of other glass it is a flat fill.
 class FrostedGlass extends StatelessWidget {
   const FrostedGlass({
     super.key,
@@ -43,6 +46,16 @@ class FrostedGlass extends StatelessWidget {
     if (isOpaque) fill = Color.alphaBlend(fill, base);
 
     final border = shape.toBorder();
+    final child = this.child == null ? null : GlassLayer(child: this.child!);
+    if (GlassLayer.isOnGlass(context)) {
+      return DecoratedBox(
+        decoration: ShapeDecoration(
+          shape: border,
+          color: tint ?? GlassPalette.of(context).flatFill,
+        ),
+        child: child,
+      );
+    }
     final surface = CustomPaint(
       painter: _GlassPainter(border: border, fill: fill, isDark: isDark),
       child: child,

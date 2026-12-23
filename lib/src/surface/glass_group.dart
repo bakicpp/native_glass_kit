@@ -2,6 +2,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+import '../core/glass_layer.dart';
 import '../core/glass_support.dart';
 import '../core/glass_theme.dart';
 import '../core/messages.g.dart';
@@ -108,6 +109,10 @@ class GlassGroupState extends State<GlassGroup> {
 
   @override
   Widget build(BuildContext context) {
+    // On glass the pieces are flat, and there is nothing to group.
+    if (widget.native != true && GlassLayer.isOnGlass(context)) {
+      return widget.child;
+    }
     if (!_isNative) return GlassGroupScope(group: null, child: widget.child);
     return Stack(
       key: _areaKey,

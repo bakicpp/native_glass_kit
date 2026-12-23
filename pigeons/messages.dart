@@ -247,12 +247,16 @@ class GlassControlConfig {
     required this.control,
     required this.halo,
     required this.isRtl,
+    required this.isOnGlass,
     this.dark,
   });
 
   GlassControlData control;
   double halo;
   bool isRtl;
+
+  /// Glass on glass is drawn flat.
+  bool isOnGlass;
   bool? dark;
 }
 

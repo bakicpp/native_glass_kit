@@ -6,6 +6,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import '../core/glass_icon.dart';
+import '../core/glass_layer.dart';
 import '../core/glass_theme.dart';
 import '../core/messages.g.dart';
 import '../core/tap_or_hold_recognizer.dart';
@@ -150,6 +151,7 @@ class NativeControlState extends State<NativeControl>
         control: control,
         halo: glassHalo,
         isRtl: Directionality.of(context) == TextDirection.rtl,
+        isOnGlass: GlassLayer.isOnGlass(context),
         dark: GlassTheme.brightnessOf(context) == Brightness.dark,
       );
       _flush();

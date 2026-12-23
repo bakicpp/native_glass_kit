@@ -32,6 +32,9 @@ protocol GlassControl: UIView {
   func apply(_ data: GlassControlData)
   func setFocus(_ focused: Bool)
 
+  /// Draws its own glass flat from now on, or not. Comes before [apply].
+  func setOnGlass(_ isOnGlass: Bool)
+
   /// Room UIKit leaves around the visible control, to line that up with the
   /// Flutter widget.
   var margins: UIEdgeInsets { get }
@@ -41,6 +44,7 @@ protocol GlassControl: UIView {
 extension GlassControl {
   var margins: UIEdgeInsets { .zero }
   func setFocus(_ focused: Bool) {}
+  func setOnGlass(_ isOnGlass: Bool) {}
 }
 
 @available(iOS 26.0, *)
@@ -119,6 +123,7 @@ final class GlassControlHostView: UIView {
       traitOverrides.layoutDirection = config.isRtl ? .rightToLeft : .leftToRight
       control.semanticContentAttribute = config.isRtl ? .forceRightToLeft : .forceLeftToRight
     }
+    if old?.isOnGlass != config.isOnGlass { control.setOnGlass(config.isOnGlass) }
     control.apply(config.control)
     if old?.halo != config.halo { setNeedsLayout() }
   }

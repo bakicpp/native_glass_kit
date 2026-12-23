@@ -1,6 +1,6 @@
 name: native_glass_kit
 description: "Real iOS 26 Liquid Glass for Flutter: native UIGlassEffect surfaces and UIKit controls, with a frosted fallback on other platforms."
-version: 0.1.0
+version: 0.2.0
 repository: https://github.com/bakicpp/native_glass_kit
 topics:
   - ios

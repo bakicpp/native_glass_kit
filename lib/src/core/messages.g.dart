@@ -945,6 +945,7 @@ class GlassControlConfig {
     required this.control,
     required this.halo,
     required this.isRtl,
+    required this.isOnGlass,
     this.dark,
   });
 
@@ -954,10 +955,13 @@ class GlassControlConfig {
 
   bool isRtl;
 
+  /// Glass on glass is drawn flat.
+  bool isOnGlass;
+
   bool? dark;
 
   List<Object?> _toList() {
-    return <Object?>[control, halo, isRtl, dark];
+    return <Object?>[control, halo, isRtl, isOnGlass, dark];
   }
 
   Object encode() {
@@ -970,7 +974,8 @@ class GlassControlConfig {
       control: result[0]! as GlassControlData,
       halo: result[1]! as double,
       isRtl: result[2]! as bool,
-      dark: result[3] as bool?,
+      isOnGlass: result[3]! as bool,
+      dark: result[4] as bool?,
     );
   }
 
@@ -986,6 +991,7 @@ class GlassControlConfig {
     return _deepEquals(control, other.control) &&
         _deepEquals(halo, other.halo) &&
         _deepEquals(isRtl, other.isRtl) &&
+        _deepEquals(isOnGlass, other.isOnGlass) &&
         _deepEquals(dark, other.dark);
   }
 
@@ -995,7 +1001,7 @@ class GlassControlConfig {
 
   @override
   String toString() {
-    return 'GlassControlConfig(control: $control, halo: $halo, isRtl: $isRtl, dark: $dark)';
+    return 'GlassControlConfig(control: $control, halo: $halo, isRtl: $isRtl, isOnGlass: $isOnGlass, dark: $dark)';
   }
 }
 

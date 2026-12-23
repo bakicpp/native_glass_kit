@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'native_glass_kit'
-  s.version          = '0.1.0'
+  s.version          = '0.2.0'
   s.summary          = 'Real iOS 26 Liquid Glass for Flutter.'
   s.description      = 'Native UIGlassEffect surfaces and UIKit controls for Flutter, with a frosted Flutter fallback everywhere else.'
   s.homepage         = 'https://pub.dev/packages/native_glass_kit'

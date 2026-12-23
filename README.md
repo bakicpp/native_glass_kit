@@ -112,6 +112,21 @@ Scaffold(
 )
 ```
 
+### Sheet
+
+```dart
+showGlassSheet<void>(
+  context: context,
+  header: const GlassSheetHeader(title: Text('Filters')),
+  detents: const [GlassSheetDetent.medium(), GlassSheetDetent.large()],
+  builder: (context) => ListView(children: filters),
+);
+```
+
+Without `detents` a sheet is as high as its content. A list without a
+controller of its own moves together with the sheet. Around Material widgets
+such as `TextField`, put a `Material(type: MaterialType.transparency)`.
+
 ### Icons in native controls
 
 Tabs, menus and segments are drawn by UIKit, so they take a `GlassIcon` instead
@@ -132,6 +147,9 @@ like the others, and `GlassIcon.avatar` cuts a photo to a circle.
 - **Glass stretches.** Held and pulled, a button follows the finger by up to
   some 20 points, as on iOS, and covers a close neighbour. Set
   `isInteractive: false` on pieces that sit side by side, such as choices.
+- **Glass on glass is flat.** On a sheet or a card of glass, buttons and other
+  glass turn into plain fills, much as iOS does it. `native: true` draws real
+  glass there anyway.
 - **Glass needs a backdrop.** Over a plain color there is little to refract.
 - **Accessibility.** Native glass follows Reduce Transparency and Increase
   Contrast by itself. The fallback follows Increase Contrast.

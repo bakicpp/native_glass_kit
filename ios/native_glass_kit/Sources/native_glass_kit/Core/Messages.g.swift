@@ -907,6 +907,8 @@ struct GlassControlConfig: Hashable, CustomStringConvertible {
   var control: GlassControlData
   var halo: Double
   var isRtl: Bool
+  /// Glass on glass is drawn flat.
+  var isOnGlass: Bool
   var dark: Bool? = nil
 
 
@@ -915,12 +917,14 @@ struct GlassControlConfig: Hashable, CustomStringConvertible {
     let control = pigeonVar_list[0] as! GlassControlData
     let halo = pigeonVar_list[1] as! Double
     let isRtl = pigeonVar_list[2] as! Bool
-    let dark: Bool? = nilOrValue(pigeonVar_list[3])
+    let isOnGlass = pigeonVar_list[3] as! Bool
+    let dark: Bool? = nilOrValue(pigeonVar_list[4])
 
     return GlassControlConfig(
       control: control,
       halo: halo,
       isRtl: isRtl,
+      isOnGlass: isOnGlass,
       dark: dark
     )
   }
@@ -929,6 +933,7 @@ struct GlassControlConfig: Hashable, CustomStringConvertible {
       control,
       halo,
       isRtl,
+      isOnGlass,
       dark,
     ]
   }
@@ -936,7 +941,7 @@ struct GlassControlConfig: Hashable, CustomStringConvertible {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return MessagesPigeonInternal.deepEquals(lhs.control, rhs.control) && MessagesPigeonInternal.deepEquals(lhs.halo, rhs.halo) && MessagesPigeonInternal.deepEquals(lhs.isRtl, rhs.isRtl) && MessagesPigeonInternal.deepEquals(lhs.dark, rhs.dark)
+    return MessagesPigeonInternal.deepEquals(lhs.control, rhs.control) && MessagesPigeonInternal.deepEquals(lhs.halo, rhs.halo) && MessagesPigeonInternal.deepEquals(lhs.isRtl, rhs.isRtl) && MessagesPigeonInternal.deepEquals(lhs.isOnGlass, rhs.isOnGlass) && MessagesPigeonInternal.deepEquals(lhs.dark, rhs.dark)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -944,11 +949,12 @@ struct GlassControlConfig: Hashable, CustomStringConvertible {
     MessagesPigeonInternal.deepHash(value: control, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: halo, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: isRtl, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: isOnGlass, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: dark, hasher: &hasher)
   }
 
   public var description: String {
-    return "GlassControlConfig(control: \(String(describing: control)), halo: \(String(describing: halo)), isRtl: \(String(describing: isRtl)), dark: \(String(describing: dark)))"
+    return "GlassControlConfig(control: \(String(describing: control)), halo: \(String(describing: halo)), isRtl: \(String(describing: isRtl)), isOnGlass: \(String(describing: isOnGlass)), dark: \(String(describing: dark)))"
   }
 }
 
