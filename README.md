@@ -127,6 +127,33 @@ Without `detents` a sheet is as high as its content. A list without a
 controller of its own moves together with the sheet. Around Material widgets
 such as `TextField`, put a `Material(type: MaterialType.transparency)`.
 
+### Segments in your own style
+
+```dart
+LiquidGlass(
+  child: GlassSegmentedControl(
+    selectedIndex: tab,
+    onChanged: open,
+    style: const GlassSegmentStyle(
+      height: 54,
+      textStyle: TextStyle(fontFamily: 'Inter', fontSize: 15),
+      selectedTextStyle: TextStyle(color: Colors.white),
+      detailStyle: TextStyle(fontSize: 13),
+      trackColor: Colors.transparent, // Shows the glass.
+      selectedColor: Colors.white24,
+    ),
+    segments: const [
+      GlassSegment('Upcoming', detail: '3'),
+      GlassSegment('Live', detail: '43', dotColor: Colors.green),
+      GlassSegment('Past'),
+    ],
+  ),
+)
+```
+
+It stays a `UISegmentedControl`: the choice lifts into a lens and follows the
+finger.
+
 ### Icons in native controls
 
 Tabs, menus and segments are drawn by UIKit, so they take a `GlassIcon` instead

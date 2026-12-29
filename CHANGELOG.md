@@ -1,3 +1,12 @@
+## 0.2.1
+
+- `GlassSegmentedControl` takes a `GlassSegmentStyle`: fonts, colors, height and
+  padding. A transparent `trackColor` shows the glass it sits on.
+- `GlassSegment` takes a `detail`, such as a count, a `dotColor` and a
+  `selectedIcon`.
+- A native segmented control no longer starts over when one of its segments
+  changes, which cut off its animation.
+
 ## 0.2.0
 
 - Sheets have `detents`: medium, large, a height of your own, or the content's.

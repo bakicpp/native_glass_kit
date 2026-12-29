@@ -529,39 +529,44 @@ struct GlassSliderData: GlassControlData {
 struct GlassSegmentData: Hashable, CustomStringConvertible {
   var label: String? = nil
   var icon: GlassIconData? = nil
+  var selectedIcon: GlassIconData? = nil
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
   static func fromList(_ pigeonVar_list: [Any?]) -> GlassSegmentData? {
     let label: String? = nilOrValue(pigeonVar_list[0])
     let icon: GlassIconData? = nilOrValue(pigeonVar_list[1])
+    let selectedIcon: GlassIconData? = nilOrValue(pigeonVar_list[2])
 
     return GlassSegmentData(
       label: label,
-      icon: icon
+      icon: icon,
+      selectedIcon: selectedIcon
     )
   }
   func toList() -> [Any?] {
     return [
       label,
       icon,
+      selectedIcon,
     ]
   }
   static func == (lhs: GlassSegmentData, rhs: GlassSegmentData) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return MessagesPigeonInternal.deepEquals(lhs.label, rhs.label) && MessagesPigeonInternal.deepEquals(lhs.icon, rhs.icon)
+    return MessagesPigeonInternal.deepEquals(lhs.label, rhs.label) && MessagesPigeonInternal.deepEquals(lhs.icon, rhs.icon) && MessagesPigeonInternal.deepEquals(lhs.selectedIcon, rhs.selectedIcon)
   }
 
   func hash(into hasher: inout Hasher) {
     hasher.combine("GlassSegmentData")
     MessagesPigeonInternal.deepHash(value: label, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: icon, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: selectedIcon, hasher: &hasher)
   }
 
   public var description: String {
-    return "GlassSegmentData(label: \(String(describing: label)), icon: \(String(describing: icon)))"
+    return "GlassSegmentData(label: \(String(describing: label)), icon: \(String(describing: icon)), selectedIcon: \(String(describing: selectedIcon)))"
   }
 }
 
@@ -570,6 +575,9 @@ struct GlassSegmentedData: GlassControlData {
   var segments: [GlassSegmentData]
   var selectedIndex: Int64
   var enabled: Bool
+  /// False leaves out UIKit's own grey behind the segments.
+  var showsTrack: Bool
+  var selectedColor: Int64? = nil
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -577,11 +585,15 @@ struct GlassSegmentedData: GlassControlData {
     let segments = pigeonVar_list[0] as! [GlassSegmentData]
     let selectedIndex = pigeonVar_list[1] as! Int64
     let enabled = pigeonVar_list[2] as! Bool
+    let showsTrack = pigeonVar_list[3] as! Bool
+    let selectedColor: Int64? = nilOrValue(pigeonVar_list[4])
 
     return GlassSegmentedData(
       segments: segments,
       selectedIndex: selectedIndex,
-      enabled: enabled
+      enabled: enabled,
+      showsTrack: showsTrack,
+      selectedColor: selectedColor
     )
   }
   func toList() -> [Any?] {
@@ -589,13 +601,15 @@ struct GlassSegmentedData: GlassControlData {
       segments,
       selectedIndex,
       enabled,
+      showsTrack,
+      selectedColor,
     ]
   }
   static func == (lhs: GlassSegmentedData, rhs: GlassSegmentedData) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return MessagesPigeonInternal.deepEquals(lhs.segments, rhs.segments) && MessagesPigeonInternal.deepEquals(lhs.selectedIndex, rhs.selectedIndex) && MessagesPigeonInternal.deepEquals(lhs.enabled, rhs.enabled)
+    return MessagesPigeonInternal.deepEquals(lhs.segments, rhs.segments) && MessagesPigeonInternal.deepEquals(lhs.selectedIndex, rhs.selectedIndex) && MessagesPigeonInternal.deepEquals(lhs.enabled, rhs.enabled) && MessagesPigeonInternal.deepEquals(lhs.showsTrack, rhs.showsTrack) && MessagesPigeonInternal.deepEquals(lhs.selectedColor, rhs.selectedColor)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -603,10 +617,12 @@ struct GlassSegmentedData: GlassControlData {
     MessagesPigeonInternal.deepHash(value: segments, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: selectedIndex, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: enabled, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: showsTrack, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: selectedColor, hasher: &hasher)
   }
 
   public var description: String {
-    return "GlassSegmentedData(segments: \(String(describing: segments)), selectedIndex: \(String(describing: selectedIndex)), enabled: \(String(describing: enabled)))"
+    return "GlassSegmentedData(segments: \(String(describing: segments)), selectedIndex: \(String(describing: selectedIndex)), enabled: \(String(describing: enabled)), showsTrack: \(String(describing: showsTrack)), selectedColor: \(String(describing: selectedColor)))"
   }
 }
 

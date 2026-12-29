@@ -168,6 +168,55 @@ void main() {
     expect(chosen, [1]);
   });
 
+  testWidgets('segments with a style, a count and a dot', (tester) async {
+    final chosen = <int>[];
+    final handle = tester.ensureSemantics();
+    Widget build(int selected) => app(
+      SizedBox(
+        width: 300,
+        child: GlassSegmentedControl(
+          style: const GlassSegmentStyle(
+            textStyle: TextStyle(fontSize: 15, color: Color(0xFF888888)),
+            selectedTextStyle: TextStyle(color: Color(0xFFFFFFFF)),
+            detailStyle: TextStyle(fontSize: 13),
+            height: 54,
+          ),
+          segments: const [
+            GlassSegment('Soon', detail: '3'),
+            GlassSegment(
+              'Something long that is live',
+              detail: '43',
+              dotColor: Color(0xFFBDF756),
+            ),
+          ],
+          selectedIndex: selected,
+          onChanged: chosen.add,
+        ),
+      ),
+    );
+    TextStyle style(String text) => tester.widget<Text>(find.text(text)).style!;
+
+    await tester.pumpWidget(build(0));
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byType(GlassSegmentedControl)).height, 54);
+    expect(style('Soon').color, const Color(0xFFFFFFFF));
+    expect(
+      (style('3').fontSize, style('3').color),
+      (13, const Color(0xFFFFFFFF)),
+    );
+    expect(style('43').color, const Color(0xFF888888));
+    expect(
+      find.bySemanticsLabel('Something long that is live 43'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('43'));
+    expect(chosen, [1]);
+    await tester.pumpWidget(build(1));
+    expect(style('43').color, const Color(0xFFFFFFFF));
+    handle.dispose();
+  });
+
   testWidgets('tab bar reports every tap, and none by itself', (tester) async {
     final taps = <int>[];
     var adds = 0;

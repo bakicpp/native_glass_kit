@@ -495,14 +495,16 @@ class GlassSliderData extends GlassControlData {
 }
 
 class GlassSegmentData {
-  GlassSegmentData({this.label, this.icon});
+  GlassSegmentData({this.label, this.icon, this.selectedIcon});
 
   String? label;
 
   GlassIconData? icon;
 
+  GlassIconData? selectedIcon;
+
   List<Object?> _toList() {
-    return <Object?>[label, icon];
+    return <Object?>[label, icon, selectedIcon];
   }
 
   Object encode() {
@@ -514,6 +516,7 @@ class GlassSegmentData {
     return GlassSegmentData(
       label: result[0] as String?,
       icon: result[1] as GlassIconData?,
+      selectedIcon: result[2] as GlassIconData?,
     );
   }
 
@@ -526,7 +529,9 @@ class GlassSegmentData {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(label, other.label) && _deepEquals(icon, other.icon);
+    return _deepEquals(label, other.label) &&
+        _deepEquals(icon, other.icon) &&
+        _deepEquals(selectedIcon, other.selectedIcon);
   }
 
   @override
@@ -535,7 +540,7 @@ class GlassSegmentData {
 
   @override
   String toString() {
-    return 'GlassSegmentData(label: $label, icon: $icon)';
+    return 'GlassSegmentData(label: $label, icon: $icon, selectedIcon: $selectedIcon)';
   }
 }
 
@@ -544,6 +549,8 @@ class GlassSegmentedData extends GlassControlData {
     required this.segments,
     required this.selectedIndex,
     required this.enabled,
+    required this.showsTrack,
+    this.selectedColor,
   });
 
   List<GlassSegmentData> segments;
@@ -552,8 +559,19 @@ class GlassSegmentedData extends GlassControlData {
 
   bool enabled;
 
+  /// False leaves out UIKit's own grey behind the segments.
+  bool showsTrack;
+
+  int? selectedColor;
+
   List<Object?> _toList() {
-    return <Object?>[segments, selectedIndex, enabled];
+    return <Object?>[
+      segments,
+      selectedIndex,
+      enabled,
+      showsTrack,
+      selectedColor,
+    ];
   }
 
   Object encode() {
@@ -566,6 +584,8 @@ class GlassSegmentedData extends GlassControlData {
       segments: (result[0]! as List<Object?>).cast<GlassSegmentData>(),
       selectedIndex: result[1]! as int,
       enabled: result[2]! as bool,
+      showsTrack: result[3]! as bool,
+      selectedColor: result[4] as int?,
     );
   }
 
@@ -580,7 +600,9 @@ class GlassSegmentedData extends GlassControlData {
     }
     return _deepEquals(segments, other.segments) &&
         _deepEquals(selectedIndex, other.selectedIndex) &&
-        _deepEquals(enabled, other.enabled);
+        _deepEquals(enabled, other.enabled) &&
+        _deepEquals(showsTrack, other.showsTrack) &&
+        _deepEquals(selectedColor, other.selectedColor);
   }
 
   @override
@@ -589,7 +611,7 @@ class GlassSegmentedData extends GlassControlData {
 
   @override
   String toString() {
-    return 'GlassSegmentedData(segments: $segments, selectedIndex: $selectedIndex, enabled: $enabled)';
+    return 'GlassSegmentedData(segments: $segments, selectedIndex: $selectedIndex, enabled: $enabled, showsTrack: $showsTrack, selectedColor: $selectedColor)';
   }
 }
 
