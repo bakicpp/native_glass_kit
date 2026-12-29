@@ -134,10 +134,11 @@ class GlassSliderData extends GlassControlData {
 }
 
 class GlassSegmentData {
-  GlassSegmentData({this.label, this.icon});
+  GlassSegmentData({this.label, this.icon, this.selectedIcon});
 
   String? label;
   GlassIconData? icon;
+  GlassIconData? selectedIcon;
 }
 
 class GlassSegmentedData extends GlassControlData {
@@ -145,11 +146,17 @@ class GlassSegmentedData extends GlassControlData {
     required this.segments,
     required this.selectedIndex,
     required this.enabled,
+    required this.showsTrack,
+    this.selectedColor,
   });
 
   List<GlassSegmentData> segments;
   int selectedIndex;
   bool enabled;
+
+  /// False leaves out UIKit's own grey behind the segments.
+  bool showsTrack;
+  int? selectedColor;
 }
 
 class GlassTabData {

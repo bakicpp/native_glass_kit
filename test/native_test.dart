@@ -75,6 +75,82 @@ void main() {
     expect(log, ['0.5', 'end 0.75']);
   });
 
+  testWidgets('plain segments go to iOS as text', (tester) async {
+    final ios = FakeIos(tester);
+    final chosen = <int>[];
+    await tester.pumpWidget(
+      app(
+        GlassSegmentedControl(
+          segments: const [GlassSegment('Day'), GlassSegment('Week')],
+          selectedIndex: 0,
+          onChanged: chosen.add,
+        ),
+      ),
+    );
+    await tester.pump();
+    final data = ios.control.control as GlassSegmentedData;
+    expect(data.segments.map((s) => (s.label, s.icon, s.selectedIcon)), [
+      ('Day', null, null),
+      ('Week', null, null),
+    ]);
+    expect((data.showsTrack, data.selectedColor), (true, null));
+    await ios.send('GlassControlFlutterApi.onSelected', [1]);
+    expect(chosen, [1]);
+  });
+
+  testWidgets('styled segments go to iOS as pictures, once', (tester) async {
+    final ios = FakeIos(tester);
+    Widget build(int selected) => app(
+      GlassSegmentedControl(
+        style: const GlassSegmentStyle(
+          textStyle: TextStyle(fontSize: 15, color: Color(0xFF888888)),
+          selectedTextStyle: TextStyle(color: Color(0xFFFFFFFF)),
+          trackColor: Color(0x00000000),
+          selectedColor: Color(0x3DFFFFFF),
+          height: 54,
+          padding: EdgeInsets.all(2),
+        ),
+        segments: const [
+          GlassSegment('Soon', detail: '3'),
+          GlassSegment('Live', detail: '43', dotColor: Color(0xFFBDF756)),
+        ],
+        selectedIndex: selected,
+        onChanged: (_) {},
+      ),
+    );
+    Future<void> show(int selected) async {
+      await tester.runAsync(() async {
+        await tester.pumpWidget(build(selected));
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+      });
+      await tester.pump();
+      await tester.pump();
+    }
+
+    await show(0);
+    final data = ios.control.control as GlassSegmentedData;
+    expect((data.showsTrack, data.selectedColor), (false, 0x3DFFFFFF));
+    expect(data.segments.map((s) => s.label), ['Soon 3', 'Live 43']);
+    for (final segment in data.segments) {
+      expect(segment.icon!.isTemplate, false);
+      // The color differs, so the pictures do.
+      expect(segment.icon!.png, isNot(segment.selectedIcon!.png));
+    }
+    // A picture is as wide as its text, not square like an icon.
+    final image = await tester.runAsync(
+      () => decodeImageFromList(data.segments.last.icon!.png!),
+    );
+    expect(image!.width, greaterThan(image.height * 2));
+    expect(tester.getSize(find.byType(GlassSegmentedControl)).height, 54);
+
+    // Another choice alone sends the same pictures, so nothing is redrawn.
+    await show(1);
+    final update = ios.updates.last as GlassControlConfig;
+    final next = update.control as GlassSegmentedData;
+    expect(next.selectedIndex, 1);
+    expect(next.segments, data.segments);
+  });
+
   testWidgets('a menu calls back the chosen item, however deep', (
     tester,
   ) async {
