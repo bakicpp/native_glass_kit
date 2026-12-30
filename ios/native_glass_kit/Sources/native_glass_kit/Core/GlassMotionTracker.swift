@@ -47,18 +47,26 @@ final class GlassMotionTracker {
   }
 
   private func measure(_ glass: UIView, on surface: UIView) -> GlassMotionData? {
+    // While UIKit takes the glass out of its container or puts it back, the two
+    // are in separate trees for a few frames, and converting between them is
+    // off by where the surface is on the screen.
     guard let layer = glass.layer.presentation(), let root = surface.layer.presentation(),
-      glass.bounds.width > 0, glass.bounds.height > 0
+      glass.bounds.width > 0, glass.bounds.height > 0,
+      top(of: layer) === top(of: root)
     else { return nil }
     let now = layer.convert(layer.bounds, to: root)
     let rest = glass.convert(glass.bounds, to: surface)
     let motion = GlassMotionData(
       dx: now.midX - rest.midX, dy: now.midY - rest.midY,
       scaleX: now.width / rest.width, scaleY: now.height / rest.height)
-    // While UIKit takes the glass out of its container or puts it back, there
-    // is a frame in which the layers aren't connected.
     guard abs(motion.dx) < 40, abs(motion.dy) < 40 else { return nil }
     return motion
+  }
+
+  private func top(of layer: CALayer) -> CALayer {
+    var top = layer
+    while let next = top.superlayer { top = next }
+    return top.model()
   }
 
   private final class WeakTarget {
