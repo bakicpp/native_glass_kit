@@ -72,9 +72,26 @@ abstract class GlassSurfaceHostApi {
   void update(GlassSurfaceData data);
 }
 
+/// How glass under a finger differs from glass at rest: how far its middle has
+/// moved, and how much it has grown.
+class GlassMotionData {
+  GlassMotionData({
+    required this.dx,
+    required this.dy,
+    required this.scaleX,
+    required this.scaleY,
+  });
+
+  double dx;
+  double dy;
+  double scaleX;
+  double scaleY;
+}
+
 @FlutterApi()
 abstract class GlassSurfaceFlutterApi {
   void onTap(int shapeId);
+  void onMoved(int shapeId, GlassMotionData motion);
 
   /// Glass turned light or dark to stand out from what is behind it.
   void onAppearanceChanged(int shapeId, bool isDark);

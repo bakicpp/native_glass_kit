@@ -302,6 +302,67 @@ class GlassSurfaceData {
   }
 }
 
+/// How glass under a finger differs from glass at rest: how far its middle has
+/// moved, and how much it has grown.
+class GlassMotionData {
+  GlassMotionData({
+    required this.dx,
+    required this.dy,
+    required this.scaleX,
+    required this.scaleY,
+  });
+
+  double dx;
+
+  double dy;
+
+  double scaleX;
+
+  double scaleY;
+
+  List<Object?> _toList() {
+    return <Object?>[dx, dy, scaleX, scaleY];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static GlassMotionData decode(Object result) {
+    result as List<Object?>;
+    return GlassMotionData(
+      dx: result[0]! as double,
+      dy: result[1]! as double,
+      scaleX: result[2]! as double,
+      scaleY: result[3]! as double,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! GlassMotionData || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(dx, other.dx) &&
+        _deepEquals(dy, other.dy) &&
+        _deepEquals(scaleX, other.scaleX) &&
+        _deepEquals(scaleY, other.scaleY);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'GlassMotionData(dx: $dx, dy: $dy, scaleX: $scaleX, scaleY: $scaleY)';
+  }
+}
+
 /// An icon: an SF Symbol by name, or a rendered image.
 class GlassIconData {
   GlassIconData({
@@ -1194,44 +1255,47 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is GlassSurfaceData) {
       buffer.putUint8(132);
       writeValue(buffer, value.encode());
-    } else if (value is GlassIconData) {
+    } else if (value is GlassMotionData) {
       buffer.putUint8(133);
       writeValue(buffer, value.encode());
-    } else if (value is GlassSwitchData) {
+    } else if (value is GlassIconData) {
       buffer.putUint8(134);
       writeValue(buffer, value.encode());
-    } else if (value is GlassSliderData) {
+    } else if (value is GlassSwitchData) {
       buffer.putUint8(135);
       writeValue(buffer, value.encode());
-    } else if (value is GlassSegmentData) {
+    } else if (value is GlassSliderData) {
       buffer.putUint8(136);
       writeValue(buffer, value.encode());
-    } else if (value is GlassSegmentedData) {
+    } else if (value is GlassSegmentData) {
       buffer.putUint8(137);
       writeValue(buffer, value.encode());
-    } else if (value is GlassTabData) {
+    } else if (value is GlassSegmentedData) {
       buffer.putUint8(138);
       writeValue(buffer, value.encode());
-    } else if (value is GlassTabBarData) {
+    } else if (value is GlassTabData) {
       buffer.putUint8(139);
       writeValue(buffer, value.encode());
-    } else if (value is GlassSearchBarData) {
+    } else if (value is GlassTabBarData) {
       buffer.putUint8(140);
       writeValue(buffer, value.encode());
-    } else if (value is GlassMenuItemData) {
+    } else if (value is GlassSearchBarData) {
       buffer.putUint8(141);
       writeValue(buffer, value.encode());
-    } else if (value is GlassMenuButtonData) {
+    } else if (value is GlassMenuItemData) {
       buffer.putUint8(142);
       writeValue(buffer, value.encode());
-    } else if (value is GlassControlConfig) {
+    } else if (value is GlassMenuButtonData) {
       buffer.putUint8(143);
       writeValue(buffer, value.encode());
-    } else if (value is GlassActionData) {
+    } else if (value is GlassControlConfig) {
       buffer.putUint8(144);
       writeValue(buffer, value.encode());
-    } else if (value is GlassDialogData) {
+    } else if (value is GlassActionData) {
       buffer.putUint8(145);
+      writeValue(buffer, value.encode());
+    } else if (value is GlassDialogData) {
+      buffer.putUint8(146);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -1252,30 +1316,32 @@ class _PigeonCodec extends StandardMessageCodec {
       case 132:
         return GlassSurfaceData.decode(readValue(buffer)!);
       case 133:
-        return GlassIconData.decode(readValue(buffer)!);
+        return GlassMotionData.decode(readValue(buffer)!);
       case 134:
-        return GlassSwitchData.decode(readValue(buffer)!);
+        return GlassIconData.decode(readValue(buffer)!);
       case 135:
-        return GlassSliderData.decode(readValue(buffer)!);
+        return GlassSwitchData.decode(readValue(buffer)!);
       case 136:
-        return GlassSegmentData.decode(readValue(buffer)!);
+        return GlassSliderData.decode(readValue(buffer)!);
       case 137:
-        return GlassSegmentedData.decode(readValue(buffer)!);
+        return GlassSegmentData.decode(readValue(buffer)!);
       case 138:
-        return GlassTabData.decode(readValue(buffer)!);
+        return GlassSegmentedData.decode(readValue(buffer)!);
       case 139:
-        return GlassTabBarData.decode(readValue(buffer)!);
+        return GlassTabData.decode(readValue(buffer)!);
       case 140:
-        return GlassSearchBarData.decode(readValue(buffer)!);
+        return GlassTabBarData.decode(readValue(buffer)!);
       case 141:
-        return GlassMenuItemData.decode(readValue(buffer)!);
+        return GlassSearchBarData.decode(readValue(buffer)!);
       case 142:
-        return GlassMenuButtonData.decode(readValue(buffer)!);
+        return GlassMenuItemData.decode(readValue(buffer)!);
       case 143:
-        return GlassControlConfig.decode(readValue(buffer)!);
+        return GlassMenuButtonData.decode(readValue(buffer)!);
       case 144:
-        return GlassActionData.decode(readValue(buffer)!);
+        return GlassControlConfig.decode(readValue(buffer)!);
       case 145:
+        return GlassActionData.decode(readValue(buffer)!);
+      case 146:
         return GlassDialogData.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -1326,6 +1392,8 @@ abstract class GlassSurfaceFlutterApi {
 
   void onTap(int shapeId);
 
+  void onMoved(int shapeId, GlassMotionData motion);
+
   /// Glass turned light or dark to stand out from what is behind it.
   void onAppearanceChanged(int shapeId, bool isDark);
 
@@ -1351,6 +1419,32 @@ abstract class GlassSurfaceFlutterApi {
           final int arg_shapeId = args[0]! as int;
           try {
             api.onTap(arg_shapeId);
+            return wrapResponse(empty: true);
+          } on PlatformException catch (e) {
+            return wrapResponse(error: e);
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
+          }
+        });
+      }
+    }
+    {
+      final pigeonVar_channel = BasicMessageChannel<Object?>(
+        'dev.flutter.pigeon.native_glass_kit.GlassSurfaceFlutterApi.onMoved$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
+      if (api == null) {
+        pigeonVar_channel.setMessageHandler(null);
+      } else {
+        pigeonVar_channel.setMessageHandler((Object? message) async {
+          final List<Object?> args = message! as List<Object?>;
+          final int arg_shapeId = args[0]! as int;
+          final GlassMotionData arg_motion = args[1]! as GlassMotionData;
+          try {
+            api.onMoved(arg_shapeId, arg_motion);
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);

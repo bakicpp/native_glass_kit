@@ -355,6 +355,59 @@ struct GlassSurfaceData: Hashable, CustomStringConvertible {
   }
 }
 
+/// How glass under a finger differs from glass at rest: how far its middle has
+/// moved, and how much it has grown.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct GlassMotionData: Hashable, CustomStringConvertible {
+  var dx: Double
+  var dy: Double
+  var scaleX: Double
+  var scaleY: Double
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> GlassMotionData? {
+    let dx = pigeonVar_list[0] as! Double
+    let dy = pigeonVar_list[1] as! Double
+    let scaleX = pigeonVar_list[2] as! Double
+    let scaleY = pigeonVar_list[3] as! Double
+
+    return GlassMotionData(
+      dx: dx,
+      dy: dy,
+      scaleX: scaleX,
+      scaleY: scaleY
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      dx,
+      dy,
+      scaleX,
+      scaleY,
+    ]
+  }
+  static func == (lhs: GlassMotionData, rhs: GlassMotionData) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.dx, rhs.dx) && MessagesPigeonInternal.deepEquals(lhs.dy, rhs.dy) && MessagesPigeonInternal.deepEquals(lhs.scaleX, rhs.scaleX) && MessagesPigeonInternal.deepEquals(lhs.scaleY, rhs.scaleY)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("GlassMotionData")
+    MessagesPigeonInternal.deepHash(value: dx, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: dy, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: scaleX, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: scaleY, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "GlassMotionData(dx: \(String(describing: dx)), dy: \(String(describing: dy)), scaleX: \(String(describing: scaleX)), scaleY: \(String(describing: scaleY)))"
+  }
+}
+
 /// An icon: an SF Symbol by name, or a rendered image.
 ///
 /// Generated class from Pigeon that represents data sent in messages.
@@ -1114,30 +1167,32 @@ private class MessagesPigeonCodecReader: FlutterStandardReader {
     case 132:
       return GlassSurfaceData.fromList(self.readValue() as! [Any?])
     case 133:
-      return GlassIconData.fromList(self.readValue() as! [Any?])
+      return GlassMotionData.fromList(self.readValue() as! [Any?])
     case 134:
-      return GlassSwitchData.fromList(self.readValue() as! [Any?])
+      return GlassIconData.fromList(self.readValue() as! [Any?])
     case 135:
-      return GlassSliderData.fromList(self.readValue() as! [Any?])
+      return GlassSwitchData.fromList(self.readValue() as! [Any?])
     case 136:
-      return GlassSegmentData.fromList(self.readValue() as! [Any?])
+      return GlassSliderData.fromList(self.readValue() as! [Any?])
     case 137:
-      return GlassSegmentedData.fromList(self.readValue() as! [Any?])
+      return GlassSegmentData.fromList(self.readValue() as! [Any?])
     case 138:
-      return GlassTabData.fromList(self.readValue() as! [Any?])
+      return GlassSegmentedData.fromList(self.readValue() as! [Any?])
     case 139:
-      return GlassTabBarData.fromList(self.readValue() as! [Any?])
+      return GlassTabData.fromList(self.readValue() as! [Any?])
     case 140:
-      return GlassSearchBarData.fromList(self.readValue() as! [Any?])
+      return GlassTabBarData.fromList(self.readValue() as! [Any?])
     case 141:
-      return GlassMenuItemData.fromList(self.readValue() as! [Any?])
+      return GlassSearchBarData.fromList(self.readValue() as! [Any?])
     case 142:
-      return GlassMenuButtonData.fromList(self.readValue() as! [Any?])
+      return GlassMenuItemData.fromList(self.readValue() as! [Any?])
     case 143:
-      return GlassControlConfig.fromList(self.readValue() as! [Any?])
+      return GlassMenuButtonData.fromList(self.readValue() as! [Any?])
     case 144:
-      return GlassActionData.fromList(self.readValue() as! [Any?])
+      return GlassControlConfig.fromList(self.readValue() as! [Any?])
     case 145:
+      return GlassActionData.fromList(self.readValue() as! [Any?])
+    case 146:
       return GlassDialogData.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
@@ -1159,44 +1214,47 @@ private class MessagesPigeonCodecWriter: FlutterStandardWriter {
     } else if let value = value as? GlassSurfaceData {
       super.writeByte(132)
       super.writeValue(value.toList())
-    } else if let value = value as? GlassIconData {
+    } else if let value = value as? GlassMotionData {
       super.writeByte(133)
       super.writeValue(value.toList())
-    } else if let value = value as? GlassSwitchData {
+    } else if let value = value as? GlassIconData {
       super.writeByte(134)
       super.writeValue(value.toList())
-    } else if let value = value as? GlassSliderData {
+    } else if let value = value as? GlassSwitchData {
       super.writeByte(135)
       super.writeValue(value.toList())
-    } else if let value = value as? GlassSegmentData {
+    } else if let value = value as? GlassSliderData {
       super.writeByte(136)
       super.writeValue(value.toList())
-    } else if let value = value as? GlassSegmentedData {
+    } else if let value = value as? GlassSegmentData {
       super.writeByte(137)
       super.writeValue(value.toList())
-    } else if let value = value as? GlassTabData {
+    } else if let value = value as? GlassSegmentedData {
       super.writeByte(138)
       super.writeValue(value.toList())
-    } else if let value = value as? GlassTabBarData {
+    } else if let value = value as? GlassTabData {
       super.writeByte(139)
       super.writeValue(value.toList())
-    } else if let value = value as? GlassSearchBarData {
+    } else if let value = value as? GlassTabBarData {
       super.writeByte(140)
       super.writeValue(value.toList())
-    } else if let value = value as? GlassMenuItemData {
+    } else if let value = value as? GlassSearchBarData {
       super.writeByte(141)
       super.writeValue(value.toList())
-    } else if let value = value as? GlassMenuButtonData {
+    } else if let value = value as? GlassMenuItemData {
       super.writeByte(142)
       super.writeValue(value.toList())
-    } else if let value = value as? GlassControlConfig {
+    } else if let value = value as? GlassMenuButtonData {
       super.writeByte(143)
       super.writeValue(value.toList())
-    } else if let value = value as? GlassActionData {
+    } else if let value = value as? GlassControlConfig {
       super.writeByte(144)
       super.writeValue(value.toList())
-    } else if let value = value as? GlassDialogData {
+    } else if let value = value as? GlassActionData {
       super.writeByte(145)
+      super.writeValue(value.toList())
+    } else if let value = value as? GlassDialogData {
+      super.writeByte(146)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -1251,6 +1309,7 @@ class GlassSurfaceHostApiSetup {
 /// Generated protocol from Pigeon that represents Flutter messages that can be called from Swift.
 protocol GlassSurfaceFlutterApiProtocol {
   func onTap(shapeId shapeIdArg: Int64, completion: @escaping (Result<Void, PigeonError>) -> Void)
+  func onMoved(shapeId shapeIdArg: Int64, motion motionArg: GlassMotionData, completion: @escaping (Result<Void, PigeonError>) -> Void)
   /// Glass turned light or dark to stand out from what is behind it.
   func onAppearanceChanged(shapeId shapeIdArg: Int64, isDark isDarkArg: Bool, completion: @escaping (Result<Void, PigeonError>) -> Void)
 }
@@ -1268,6 +1327,24 @@ class GlassSurfaceFlutterApi: GlassSurfaceFlutterApiProtocol {
     let channelName: String = "dev.flutter.pigeon.native_glass_kit.GlassSurfaceFlutterApi.onTap\(messageChannelSuffix)"
     let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
     channel.sendMessage([shapeIdArg] as [Any?]) { response in
+      guard let listResponse = response as? [Any?] else {
+        completion(.failure(createConnectionError(withChannelName: channelName)))
+        return
+      }
+      if listResponse.count > 1 {
+        let code: String = listResponse[0] as! String
+        let message: String? = nilOrValue(listResponse[1])
+        let details: String? = nilOrValue(listResponse[2])
+        completion(.failure(PigeonError(code: code, message: message, details: details)))
+      } else {
+        completion(.success(()))
+      }
+    }
+  }
+  func onMoved(shapeId shapeIdArg: Int64, motion motionArg: GlassMotionData, completion: @escaping (Result<Void, PigeonError>) -> Void) {
+    let channelName: String = "dev.flutter.pigeon.native_glass_kit.GlassSurfaceFlutterApi.onMoved\(messageChannelSuffix)"
+    let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
+    channel.sendMessage([shapeIdArg, motionArg] as [Any?]) { response in
       guard let listResponse = response as? [Any?] else {
         completion(.failure(createConnectionError(withChannelName: channelName)))
         return

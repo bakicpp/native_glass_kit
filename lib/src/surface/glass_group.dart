@@ -47,6 +47,7 @@ class GlassGroupState extends State<GlassGroup> {
     _describe(const []),
     onShapeTap: (id) => _anchors[id]?.onTap?.call(),
     onShapeAppearance: (id, isDark) => _anchors[id]?.onAppearance(isDark),
+    onShapeMoved: (id, motion) => _anchors[id]?.motion.value = motion,
   );
 
   bool get _isNative => (widget.native ?? true) && GlassSupport.isNative;
@@ -155,6 +156,7 @@ class GlassAnchor extends SingleChildRenderObjectWidget {
     required this.template,
     required this.onTap,
     required this.onAppearance,
+    required this.motion,
     super.child,
   });
 
@@ -164,10 +166,11 @@ class GlassAnchor extends SingleChildRenderObjectWidget {
   final GlassShapeData template;
   final VoidCallback? onTap;
   final ValueChanged<bool> onAppearance;
+  final ValueNotifier<GlassMotionData?> motion;
 
   @override
   RenderGlassAnchor createRenderObject(BuildContext context) =>
-      RenderGlassAnchor(group, template, onTap, onAppearance);
+      RenderGlassAnchor(group, template, onTap, onAppearance, motion);
 
   @override
   void updateRenderObject(
@@ -177,12 +180,21 @@ class GlassAnchor extends SingleChildRenderObjectWidget {
 }
 
 class RenderGlassAnchor extends RenderProxyBox {
-  RenderGlassAnchor(this._group, this._template, this.onTap, this.onAppearance);
+  RenderGlassAnchor(
+    this._group,
+    this._template,
+    this.onTap,
+    this.onAppearance,
+    this.motion,
+  );
 
   GlassGroupState _group;
   GlassShapeData _template;
   VoidCallback? onTap;
   ValueChanged<bool> onAppearance;
+
+  /// Lives as long as the glass does.
+  final ValueNotifier<GlassMotionData?> motion;
 
   int get id => _template.id;
 
