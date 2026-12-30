@@ -6,6 +6,7 @@ import '../core/glass_theme.dart';
 import '../core/messages.g.dart';
 import '../fallback/frosted_glass.dart';
 import 'glass_group.dart';
+import 'glass_motion.dart';
 import 'glass_shape.dart';
 import 'native_surface.dart';
 
@@ -75,6 +76,7 @@ class _LiquidGlassState extends State<LiquidGlass> {
   final int _id = _nextId++;
 
   NativeSurfaceController? _controller;
+  final ValueNotifier<GlassMotionData?> _motion = ValueNotifier(null);
 
   /// What native glass made of itself. Null while it follows the theme.
   bool? _isDark;
@@ -129,6 +131,7 @@ class _LiquidGlassState extends State<LiquidGlass> {
   @override
   void dispose() {
     _controller?.dispose();
+    _motion.dispose();
     super.dispose();
   }
 
@@ -187,6 +190,10 @@ class _LiquidGlassState extends State<LiquidGlass> {
       content = _tappable(content);
     }
 
+    if (_takesNativeTouches) {
+      content = FollowsGlass(motion: _motion, child: content);
+    }
+
     final group = scope?.group;
     if (group != null) {
       return GlassAnchor(
@@ -194,6 +201,7 @@ class _LiquidGlassState extends State<LiquidGlass> {
         template: _describeShape(tint),
         onTap: widget.onTap,
         onAppearance: _onAppearance,
+        motion: _motion,
         child: content,
       );
     }
@@ -209,6 +217,7 @@ class _LiquidGlassState extends State<LiquidGlass> {
       data,
       onShapeTap: (_) => widget.onTap?.call(),
       onShapeAppearance: (_, isDark) => _onAppearance(isDark),
+      onShapeMoved: (_, motion) => _motion.value = motion,
     );
     controller.data = data;
 

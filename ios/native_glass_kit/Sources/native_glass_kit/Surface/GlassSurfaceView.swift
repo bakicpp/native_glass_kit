@@ -43,6 +43,9 @@ final class GlassSurfacePlatformView: NSObject, FlutterPlatformView, GlassSurfac
     let flutterApi = GlassSurfaceFlutterApi(
       binaryMessenger: messenger, messageChannelSuffix: suffix)
     surface.onTap = { id in flutterApi.onTap(shapeId: id) { _ in } }
+    surface.onMoved = { id, motion in
+      flutterApi.onMoved(shapeId: id, motion: motion) { _ in }
+    }
     surface.onAppearanceChanged = { id, isDark in
       flutterApi.onAppearanceChanged(shapeId: id, isDark: isDark) { _ in }
     }
@@ -73,6 +76,7 @@ final class GlassSurfacePlatformView: NSObject, FlutterPlatformView, GlassSurfac
 final class GlassSurfaceView: UIView {
   var onTap: ((Int64) -> Void)?
   var onAppearanceChanged: ((Int64, Bool) -> Void)?
+  var onMoved: ((Int64, GlassMotionData) -> Void)?
 
   var data: GlassSurfaceData {
     didSet { apply() }
@@ -80,6 +84,7 @@ final class GlassSurfaceView: UIView {
 
   private let container = UIVisualEffectView()
   private var shapes: [Int64: GlassShapeView] = [:]
+  private var trackers: [Int64: GlassMotionTracker] = [:]
 
   init(data: GlassSurfaceData) {
     self.data = data
@@ -105,6 +110,7 @@ final class GlassSurfaceView: UIView {
     for (id, view) in shapes where !ids.contains(id) {
       view.removeFromSuperview()
       shapes[id] = nil
+      trackers[id] = nil
     }
     for shape in data.shapes {
       let view: GlassShapeView
@@ -115,6 +121,9 @@ final class GlassSurfaceView: UIView {
         view.onTap = { [weak self] in self?.onTap?(shape.id) }
         view.onAppearanceChanged = { [weak self] in self?.onAppearanceChanged?(shape.id, $0) }
         shapes[shape.id] = view
+        let tracker = GlassMotionTracker(glass: view, on: self)
+        tracker.onMove = { [weak self] in self?.onMoved?(shape.id, $0) }
+        trackers[shape.id] = tracker
         container.contentView.addSubview(view)
       }
       view.shape = shape
@@ -148,6 +157,7 @@ final class GlassSurfaceView: UIView {
       }
       isOnGlass = true
       if shape.interactive, let hit = view.hitTest(convert(point, to: view), with: event) {
+        trackers[shape.id]?.start()
         return hit
       }
     }

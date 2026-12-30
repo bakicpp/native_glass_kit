@@ -600,4 +600,42 @@ void main() {
       expect(ios.gestures, isNot(contains('accept')));
     });
   });
+
+  testWidgets('what is on the glass moves with it under a finger', (
+    tester,
+  ) async {
+    final ios = FakeIos(tester);
+    await tester.pumpWidget(
+      app(
+        GlassGroup(
+          child: LiquidGlass(
+            onTap: () {},
+            child: const SizedBox(width: 100, height: 50, key: Key('icon')),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    final icon = find.byKey(const Key('icon'));
+    final rest = tester.getRect(icon);
+    final shape = (ios.updates.last! as GlassSurfaceData).shapes.single;
+
+    await ios.send('GlassSurfaceFlutterApi.onMoved', [
+      shape.id,
+      GlassMotionData(dx: -5, dy: 2, scaleX: 1.4, scaleY: 1.2),
+    ]);
+    await tester.pump();
+    expect(
+      tester.getRect(icon),
+      rectMoreOrLessEquals(
+        Rect.fromCenter(
+          center: rest.center + const Offset(-5, 2),
+          width: 140,
+          height: 60,
+        ),
+      ),
+    );
+    // The glass itself is UIKit's to move.
+    expect((ios.updates.last! as GlassSurfaceData).shapes.single, shape);
+  });
 }

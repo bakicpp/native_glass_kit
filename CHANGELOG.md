@@ -1,3 +1,7 @@
+## 0.2.2
+
+- Icons and text on native glass now grow and stretch with it under a finger.
+
 ## 0.2.1
 
 - `GlassSegmentedControl` takes a `GlassSegmentStyle`: fonts, colors, height and

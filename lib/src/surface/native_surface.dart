@@ -22,10 +22,12 @@ class NativeSurfaceController implements GlassSurfaceFlutterApi {
     this._data, {
     required this.onShapeTap,
     required this.onShapeAppearance,
+    required this.onShapeMoved,
   });
 
   final ValueChanged<int> onShapeTap;
   final void Function(int shapeId, bool isDark) onShapeAppearance;
+  final void Function(int shapeId, GlassMotionData motion) onShapeMoved;
   GlassSurfaceData _data;
   GlassSurfaceData? _sent;
   GlassSurfaceHostApi? _host;
@@ -60,6 +62,10 @@ class NativeSurfaceController implements GlassSurfaceFlutterApi {
   @override
   void onAppearanceChanged(int shapeId, bool isDark) =>
       onShapeAppearance(shapeId, isDark);
+
+  @override
+  void onMoved(int shapeId, GlassMotionData motion) =>
+      onShapeMoved(shapeId, motion);
 
   void dispose() {
     _host = null;
